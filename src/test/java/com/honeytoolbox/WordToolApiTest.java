@@ -1,6 +1,7 @@
 package com.honeytoolbox;
 
-import com.honeytoolbox.bootstrap.HoneyToolboxApplication;
+import java.io.ByteArrayOutputStream;
+
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +9,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.io.ByteArrayOutputStream;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -25,7 +24,7 @@ class WordToolApiTest {
 
     /** 有效文件应返回提取文本，并在历史接口中留下非演示的成功记录。 */
     @Test
-    void extractsDocxTextAndPersistsSuccessfulJob() throws Exception {
+    void extractText_success() throws Exception {
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "meeting-notes.docx",
@@ -46,7 +45,7 @@ class WordToolApiTest {
 
     /** 不支持的格式必须在进入 POI 前拒绝，且以客户端错误响应呈现。 */
     @Test
-    void rejectsNonDocxUpload() throws Exception {
+    void extractText_rejectsUnsupportedFormat() throws Exception {
         MockMultipartFile file = new MockMultipartFile("file", "notes.doc", "application/msword", new byte[]{1, 2, 3});
 
         mockMvc.perform(multipart("/api/v1/tools/word-to-text").file(file))

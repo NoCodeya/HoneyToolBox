@@ -1,5 +1,5 @@
-/** 与后端 ApiResponse<T> 一一对应的统一响应信封。 */
-export interface ApiResponse<T> {
+/** 与后端 CommonResult<T> 一一对应的统一响应信封。 */
+export interface CommonResult<T> {
   success: boolean
   data: T
   message: string

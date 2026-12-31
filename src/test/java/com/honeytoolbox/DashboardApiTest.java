@@ -1,6 +1,5 @@
 package com.honeytoolbox;
 
-import com.honeytoolbox.bootstrap.HoneyToolboxApplication;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -20,7 +19,7 @@ class DashboardApiTest {
 
     /** 首页统计应与工具目录一致，并从演示数据库读取最近任务。 */
     @Test
-    void dashboardIsBackedByTheToolCatalogAndMyBatisHistory() throws Exception {
+    void dashboard_success() throws Exception {
         mockMvc.perform(get("/api/v1/dashboard"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
@@ -32,7 +31,7 @@ class DashboardApiTest {
 
     /** 类别筛选需返回 PDF 目录，并保持代码定义的稳定顺序。 */
     @Test
-    void toolCatalogCanBeFilteredByCategory() throws Exception {
+    void toolCatalog_filteredByCategory() throws Exception {
         mockMvc.perform(get("/api/v1/tools").param("category", "PDF"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(7))
@@ -41,7 +40,7 @@ class DashboardApiTest {
 
     /** 侧边栏分类来自数据库，并按 sort_order 返回供前端直接渲染。 */
     @Test
-    void categoriesAreLoadedFromDatabaseInConfiguredOrder() throws Exception {
+    void categories_loadedFromDatabase() throws Exception {
         mockMvc.perform(get("/api/v1/categories"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(6))

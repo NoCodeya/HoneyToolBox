@@ -31,12 +31,10 @@ toolbox:
     # 与 multipart 单文件上限保持一致，应用层再次校验，避免绕过 HTTP 入口时失去保护。
     max-file-size-bytes: 20971520
 
-mybatis:
+mybatis-plus:
   configuration:
-    # 将 tool_code 这类下划线字段映射到 Java 的 toolCode 属性。
+    # 让数据库下划线列名可以映射到实体中的驼峰属性名。
     map-underscore-to-camel-case: true
-    # 允许 MyBatis 用构造器参数名填充 record 类型的不可变查询结果。
-    arg-name-based-constructor-auto-mapping: true
 
 ---
 spring:

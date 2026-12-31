@@ -1,4 +1,4 @@
-import type { ApiResponse, DashboardData, JobSummary, ToolCategory, ToolDefinition, WordTextResult } from '../types/api'
+import type { CommonResult, DashboardData, JobSummary, ToolCategory, ToolDefinition, WordTextResult } from '../types/api'
 
 /**
  * 统一处理 JSON API 响应。
@@ -6,7 +6,7 @@ import type { ApiResponse, DashboardData, JobSummary, ToolCategory, ToolDefiniti
  */
 async function request<T>(path: string): Promise<T> {
   const response = await fetch(path)
-  const body = (await response.json()) as ApiResponse<T>
+  const body = (await response.json()) as CommonResult<T>
   // 同时检查 HTTP 层和业务层，避免 200 但 success=false 时被当成成功数据使用。
   if (!response.ok || !body.success) {
     throw new Error(body.message || '请求失败')
@@ -26,8 +26,30 @@ export const api = {
     const formData = new FormData()
     formData.append('file', file)
     const response = await fetch('/api/v1/tools/word-to-text', { method: 'POST', body: formData })
-    const body = (await response.json()) as ApiResponse<WordTextResult>
+    const body = (await response.json()) as CommonResult<WordTextResult>
     if (!response.ok || !body.success) throw new Error(body.message || '文件处理失败')
     return body.data
+  },
+  /** 上传 Excel 工作簿；服务端返回每个工作表 CSV 组成的 ZIP Blob。 */
+  exportExcelToCsv: async (file: File): Promise<Blob> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await fetch('/api/v1/tools/excel-to-csv', { method: 'POST', body: formData })
+    if (!response.ok) {
+      const body = (await response.json()) as CommonResult<unknown>
+      throw new Error(body.message || 'Excel 转 CSV 失败')
+    }
+    return response.blob()
+  },
+  /** 将多个 PDF 按 FormData 顺序上传；成功返回原始 PDF Blob 供本地下载。 */
+  mergePdfs: async (files: File[]): Promise<Blob> => {
+    const formData = new FormData()
+    files.forEach((file) => formData.append('files', file))
+    const response = await fetch('/api/v1/tools/pdf-merge', { method: 'POST', body: formData })
+    if (!response.ok) {
+      const body = (await response.json()) as CommonResult<unknown>
+      throw new Error(body.message || 'PDF 合并失败')
+    }
+    return response.blob()
   },
 }

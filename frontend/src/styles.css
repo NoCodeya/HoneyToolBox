@@ -120,3 +120,14 @@ a { color: inherit; text-decoration: none; }
   .execution-panel { padding: 17px; }
   .result-heading { align-items: flex-start; }
 }
+
+/* PDF 合并队列展示实际输出顺序，并把移动/移除操作保持在每行右侧。 */
+.selected-files { display: grid; gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
+.selected-files li { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
+.selected-file-index { width: 21px; height: 21px; flex: 0 0 21px; display: grid; place-items: center; border-radius: 6px; color: #5269ef; background: #eef0ff; font-size: 10px; }
+.selected-file-name { min-width: 0; flex: 1; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.selected-files small { color: #8796b0; font-size: 10px; white-space: nowrap; }
+.list-action { width: 25px; height: 25px; flex: 0 0 25px; padding: 0; border: 0; border-radius: 6px; color: #5269ef; background: #eef0ff; cursor: pointer; }
+.list-action:disabled { color: #aeb7c8; background: #f3f5f9; cursor: default; }
+.list-action.remove-action { color: #c44e64; background: #fff0f2; }
+@media (max-width: 680px) { .selected-files li { gap: 5px; padding: 7px 5px; }.selected-files small { font-size: 9px; }.list-action { width: 23px; height: 23px; flex-basis: 23px; } }
