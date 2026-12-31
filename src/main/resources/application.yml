@@ -1,0 +1,57 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: honey-toolbox
+  datasource:
+    # 默认使用内存数据库，便于克隆项目后直接启动；MySQL 配置见下方 mysql profile。
+    url: jdbc:h2:mem:honey_toolbox;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      # 仅默认 H2 环境自动建表并灌入演示记录；mysql profile 中关闭初始化。
+      mode: always
+  h2:
+    console:
+      enabled: true
+      path: /dev/h2-console
+  servlet:
+    multipart:
+      # 让不超过请求上限的上传留在内存缓冲区，避免业务文件落到临时磁盘目录。
+      file-size-threshold: 21MB
+      # 同时限制单文件与整个 multipart 请求，控制每次处理的内存上界。
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+toolbox:
+  upload:
+    # 与 multipart 单文件上限保持一致，应用层再次校验，避免绕过 HTTP 入口时失去保护。
+    max-file-size-bytes: 20971520
+
+mybatis:
+  configuration:
+    # 将 tool_code 这类下划线字段映射到 Java 的 toolCode 属性。
+    map-underscore-to-camel-case: true
+    # 允许 MyBatis 用构造器参数名填充 record 类型的不可变查询结果。
+    arg-name-based-constructor-auto-mapping: true
+
+---
+spring:
+  config:
+    # 只有显式激活 mysql profile 时才覆盖上方默认 H2 连接。
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/honey_toolbox?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: never
+  h2:
+    console:
+      enabled: false
